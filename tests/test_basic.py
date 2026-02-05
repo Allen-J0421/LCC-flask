@@ -1277,6 +1277,45 @@ def test_make_response(app, req_ctx):
     assert rv.mimetype == "text/html"
 
 
+def test_view_return_list_json(app, client):
+    """A view can return a list and it is converted to a JSON response."""
+    @app.route("/list")
+    def return_list():
+        return [1, 2, 3]
+
+    rv = client.get("/list")
+    assert rv.status_code == 200
+    assert rv.mimetype == "application/json"
+    assert flask.json.loads(rv.data) == [1, 2, 3]
+
+
+def test_view_return_list_of_dicts_json(app, client):
+    """Returning a list of dicts (e.g. API index) is auto-jsonified like dict."""
+    @app.route("/items")
+    def return_items():
+        return [{"id": 1, "name": "a"}, {"id": 2, "name": "b"}]
+
+    rv = client.get("/items")
+    assert rv.status_code == 200
+    assert rv.mimetype == "application/json"
+    assert flask.json.loads(rv.data) == [
+        {"id": 1, "name": "a"},
+        {"id": 2, "name": "b"},
+    ]
+
+
+def test_view_return_dict_json(app, client):
+    """A view can return a dict and it is converted to a JSON response."""
+    @app.route("/dict")
+    def return_dict():
+        return {"a": 1, "b": 2}
+
+    rv = client.get("/dict")
+    assert rv.status_code == 200
+    assert rv.mimetype == "application/json"
+    assert flask.json.loads(rv.data) == {"a": 1, "b": 2}
+
+
 def test_make_response_with_response_instance(app, req_ctx):
     rv = flask.make_response(flask.jsonify({"msg": "W00t"}), 400)
     assert rv.status_code == 400
