@@ -504,6 +504,15 @@ class TestSendfile(object):
             assert rv.data.strip() == b'Hello Subdomain'
             rv.close()
 
+    def test_static_file_with_null_byte(self):
+        app = flask.Flask(__name__)
+        app.testing = True
+        with app.test_client() as c:
+            rv = c.get('/static/\x00')
+            assert rv.status_code == 404
+            rv = c.get('/static/foo\x00bar.txt')
+            assert rv.status_code == 404
+
 
 class TestLogging(object):
 
