@@ -598,6 +598,19 @@ def test_run_cert_import(monkeypatch):
         run_command.make_context("run", ["--cert", "ssl_context", "--key", __file__])
 
 
+def test_run_exclude_patterns():
+    ctx = run_command.make_context("run", ["--exclude-patterns", "*.pyc"])
+    assert ctx.params["exclude_patterns"] == ("*.pyc",)
+
+    ctx = run_command.make_context(
+        "run", ["--exclude-patterns", "*.pyc", "--exclude-patterns", "*.pyo"]
+    )
+    assert ctx.params["exclude_patterns"] == ("*.pyc", "*.pyo")
+
+    ctx = run_command.make_context("run", [])
+    assert ctx.params["exclude_patterns"] == ()
+
+
 def test_run_cert_no_ssl(monkeypatch):
     monkeypatch.setattr("flask.cli.ssl", None)
     with pytest.raises(click.BadParameter):
