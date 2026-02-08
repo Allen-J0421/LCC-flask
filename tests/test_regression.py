@@ -78,6 +78,12 @@ def test_safe_join_toplevel_pardir():
         safe_join('/foo', '..')
 
 
+def test_safe_join_rejects_null_byte():
+    from flask.helpers import safe_join
+    with pytest.raises(NotFound):
+        safe_join('/foo', 'bar\x00')
+
+
 def test_aborting():
     class Foo(Exception):
         whatever = 42

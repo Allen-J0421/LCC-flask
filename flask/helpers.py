@@ -585,6 +585,8 @@ def safe_join(directory, filename):
        filename == '..' or \
        filename.startswith('../'):
         raise NotFound()
+    if '\x00' in filename:
+        raise NotFound()
     return os.path.join(directory, filename)
 
 
