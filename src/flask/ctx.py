@@ -395,19 +395,24 @@ class RequestContext:
 
         _request_ctx_stack.push(self)
 
-        if self.url_adapter is not None:
-            self.match_request()
-
-        # Open the session at the moment that the request context is available.
-        # This allows a custom open_session method to use the request context.
-        # Only open a new session if this is the first time the request was
-        # pushed, otherwise stream_with_context loses the session.
+        # Open the session at the moment that the request context is
+        # available. This allows a custom open_session method to use the
+        # request context. Only open a new session if this is the first
+        # time the request was pushed, otherwise stream_with_context
+        # loses the session.
+        #
+        # The session is opened *before* URL matching so that custom
+        # URL converters have access to the session (e.g. a converter
+        # that checks login state via flask-login's current_user).
         if self.session is None:
             session_interface = self.app.session_interface
             self.session = session_interface.open_session(self.app, self.request)
 
             if self.session is None:
                 self.session = session_interface.make_null_session(self.app)
+
+        if self.url_adapter is not None:
+            self.match_request()
 
     def pop(self, exc: t.Optional[BaseException] = _sentinel) -> None:  # type: ignore
         """Pops the request context and unbinds it by doing that.  This will

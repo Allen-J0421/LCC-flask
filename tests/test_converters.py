@@ -1,6 +1,7 @@
 from werkzeug.routing import BaseConverter
 
 from flask import has_request_context
+from flask import session
 from flask import url_for
 
 
@@ -38,3 +39,26 @@ def test_context_available(app, client):
         return name
 
     assert client.get("/admin").data == b"admin"
+
+
+def test_session_available_in_converter(app, client):
+    """Session should be available in custom converters during URL
+    matching. This allows converters to access session-dependent state
+    such as login information. See issue #4053.
+    """
+
+    class SessionConverter(BaseConverter):
+        def to_python(self, value):
+            # Accessing the session in a converter previously raised
+            # AttributeError because the session had not been opened yet.
+            session["converter_accessed"] = True
+            return value
+
+    app.url_map.converters["sess"] = SessionConverter
+    app.secret_key = "testing"
+
+    @app.route("/<sess:item>")
+    def index(item):
+        return item
+
+    assert client.get("/hello").data == b"hello"
