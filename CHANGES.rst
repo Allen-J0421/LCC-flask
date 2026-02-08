@@ -5,6 +5,10 @@ Version 2.1.0
 
 Unreleased
 
+-   Add ``--exclude-patterns`` option to the ``flask run`` CLI command,
+    forwarding Werkzeug 2.0's ``exclude_patterns`` parameter to
+    ``run_simple``. This allows excluding files from triggering the
+    reloader. :issue:`4188`
 -   Drop support for Python 3.6. :pr:`4335`
 -   Update Click dependency to >= 8.0. :pr:`4008`
 -   Remove previously deprecated code. :pr:`4337`

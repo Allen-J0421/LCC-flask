@@ -262,6 +262,54 @@ separated with ``:``, or ``;`` on Windows.
            * Detected change in '/path/to/file1', reloading
 
 
+Exclude Patterns from the Reloader
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When using development mode, you may want to prevent certain files from
+triggering a reload. The ``--exclude-patterns`` option accepts
+``fnmatch``-style patterns to ignore. Multiple patterns are separated
+with ``:``, or ``;`` on Windows. The ``FLASK_RUN_EXCLUDE_PATTERNS``
+environment variable can be used as well.
+
+.. tabs::
+
+   .. group-tab:: Bash
+
+      .. code-block:: text
+
+          $ flask run --exclude-patterns "*.log:*.tmp"
+          # or
+          $ export FLASK_RUN_EXCLUDE_PATTERNS="*.log:*.tmp"
+          $ flask run
+
+   .. group-tab:: Fish
+
+      .. code-block:: text
+
+          $ flask run --exclude-patterns "*.log:*.tmp"
+          # or
+          $ set -x FLASK_RUN_EXCLUDE_PATTERNS "*.log" "*.tmp"
+          $ flask run
+
+   .. group-tab:: CMD
+
+      .. code-block:: text
+
+          > flask run --exclude-patterns "*.log;*.tmp"
+          # or
+          > set FLASK_RUN_EXCLUDE_PATTERNS=*.log;*.tmp
+          > flask run
+
+   .. group-tab:: Powershell
+
+      .. code-block:: text
+
+          > flask run --exclude-patterns "*.log;*.tmp"
+          # or
+          > $env:FLASK_RUN_EXCLUDE_PATTERNS = "*.log;*.tmp"
+          > flask run
+
+
 Debug Mode
 ----------
 

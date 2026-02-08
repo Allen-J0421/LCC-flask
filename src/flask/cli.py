@@ -751,6 +751,22 @@ class SeparatedPathType(click.Path):
         return [super_convert(item, param, ctx) for item in items]
 
 
+class SeparatedValueType(click.ParamType):
+    """Click option type that accepts a list of string values separated
+    by the OS's path separator (``:``, ``;`` on Windows). Unlike
+    :class:`SeparatedPathType`, values are not validated as paths,
+    making this suitable for glob patterns and other non-path strings.
+    """
+
+    name = "TEXT"
+
+    def convert(self, value, param, ctx):
+        if isinstance(value, (list, tuple)):
+            return value
+
+        return self.split_envvar_value(value)
+
+
 @click.command("run", short_help="Run a development server.")
 @click.option("--host", "-h", default="127.0.0.1", help="The interface to bind to.")
 @click.option("--port", "-p", default=5000, help="The port to bind to.")
@@ -796,9 +812,27 @@ class SeparatedPathType(click.Path):
         f" are separated by {os.path.pathsep!r}."
     ),
 )
+@click.option(
+    "--exclude-patterns",
+    default=None,
+    type=SeparatedValueType(),
+    help=(
+        "File patterns to exclude from the reloader. Multiple patterns"
+        f" are separated by {os.path.pathsep!r}."
+    ),
+)
 @pass_script_info
 def run_command(
-    info, host, port, reload, debugger, eager_loading, with_threads, cert, extra_files
+    info,
+    host,
+    port,
+    reload,
+    debugger,
+    eager_loading,
+    with_threads,
+    cert,
+    extra_files,
+    exclude_patterns,
 ):
     """Run a local development server.
 
@@ -830,6 +864,7 @@ def run_command(
         threaded=with_threads,
         ssl_context=cert,
         extra_files=extra_files,
+        exclude_patterns=exclude_patterns,
     )
 
 

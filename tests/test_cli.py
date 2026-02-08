@@ -604,6 +604,23 @@ def test_run_cert_no_ssl(monkeypatch):
         run_command.make_context("run", ["--cert", "not_here"])
 
 
+def test_run_exclude_patterns():
+    ctx = run_command.make_context(
+        "run", ["--exclude-patterns", f"*.log{os.pathsep}*.tmp"]
+    )
+    assert ctx.params["exclude_patterns"] == ["*.log", "*.tmp"]
+
+
+def test_run_exclude_patterns_single():
+    ctx = run_command.make_context("run", ["--exclude-patterns", "*.pyc"])
+    assert ctx.params["exclude_patterns"] == ["*.pyc"]
+
+
+def test_run_exclude_patterns_default():
+    ctx = run_command.make_context("run", [])
+    assert ctx.params["exclude_patterns"] is None
+
+
 def test_cli_blueprints(app):
     """Test blueprint commands register correctly to the application"""
     custom = Blueprint("custom", __name__, cli_group="customized")
